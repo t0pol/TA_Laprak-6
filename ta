@@ -1,0 +1,114 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Node {
+    string nim;
+    string nama;
+    Node* next;
+};
+
+int hashFunction(string nim) {
+    int sum = 0;
+    for (char c : nim) sum += c;
+    return sum % SIZE;
+}
+
+void initTable(Node* table[]) {
+    for (int i = 0; i < SIZE; i++) {
+        table[i] = nullptr;
+    }
+}
+
+void insert(Node* table[], string nim, string nama) {
+    int index = hashFunction(nim);
+    Node* baru = new Node;     // inisialisasi manual
+    baru->nim = nim;
+    baru->nama = nama;
+    baru->next = nullptr;
+
+    if (table[index] == nullptr) {
+        table[index] = baru;
+    } else {
+        baru->next = table[index];
+        table[index] = baru;
+    }
+
+    cout << "Mahasiswa " << nama << " (NIM: " << nim 
+         << ") berhasil ditambahkan pada index " << index << ".\n";
+}
+
+Node* search(Node* table[], string nim) {
+    int index = hashFunction(nim);
+    Node* cur = table[index];
+    while (cur != nullptr) {
+        if (cur->nim == nim)
+            return cur;
+        cur = cur->next;
+    }
+    return nullptr;
+}
+
+void removeKey(Node* table[], string nim) {
+    int index = hashFunction(nim);
+    Node* cur = table[index];
+    Node* prev = nullptr;
+
+    while (cur != nullptr) {
+        if (cur->nim == nim) {
+            if (prev == nullptr)
+                table[index] = cur->next;
+            else
+                prev->next = cur->next;
+
+            cout << "Data mahasiswa dengan NIM " << nim 
+                 << " berhasil dihapus dari index " << index << ".\n";
+            delete cur;
+            return;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    cout << "Data dengan NIM " << nim << " tidak ditemukan.\n";
+}
+
+void display(Node* table[]) {
+    cout << "\nIsi Hash Table:\n";
+    for (int i = 0; i < SIZE; i++) {
+        cout << i << ": ";
+        Node* tmp = table[i];
+        if (tmp == nullptr) cout << "Kosong";
+        while (tmp != nullptr) {
+            cout << "(" << tmp->nim << ", " << tmp->nama << ") -> ";
+            tmp = tmp->next;
+        }
+        cout << "NULL\n";
+    }
+}
+
+int main() {
+    Node* table[SIZE];
+    initTable(table);
+
+    insert(table, "2315061001", "Ayu");
+    insert(table, "2315061002", "Budi");
+    insert(table, "2315061011", "Citra");
+    insert(table, "2315061021", "Dika");
+
+    display(table);
+
+    Node* hasil = search(table, "2315061011");
+    if (hasil != nullptr)
+        cout << "\nData ditemukan: " << hasil->nama 
+             << " (NIM: " << hasil->nim << ")\n";
+    else
+        cout << "\nData tidak ditemukan\n";
+
+    removeKey(table, "2315061011");
+    cout << "\nSetelah penghapusan:\n";
+    display(table);
+
+    return 0;
+}
